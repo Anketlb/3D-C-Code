@@ -29,7 +29,8 @@ unsigned char pixels[w * h * 3];
 // Triangle triangle01 = Triangle{Vector3{-1, 1, -2}, Vector3{-1, 1, -1}, Vector3{-1, -1, -2}};
 vector<Triangle> triangles = {};
 
-Vector3 background_color = Vector3{100, 100, 100};
+Vector3 background_color = Vector3{255, 0, 0};
+Vector3 background_color2 = Vector3{0, 0, 255};
 
 float trace_ray_distance(Vector3 origin, Vector3 direction)
 {
@@ -81,13 +82,17 @@ float trace_ray_distance(Vector3 origin, Vector3 direction)
   return closest_t;
 }
 
-Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2)
+Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 20)
 {
-  Vector3 othercolor = ;
-  // Vector3 color = Vector3{background_color.x, background_color.y, background_color.z};
-  Vector3 color = Vector3{othercolor.x, othercolor.y, othercolor.z};
+  
+  
+  Vector3 color = Vector3{background_color.x, background_color.y , background_color.z};
+  Vector3 roloc = Vector3{background_color2.x, background_color2.y , background_color2.z};
+  float a = .5*((direction.x ) - (direction.y));
+  Vector3 Acolor = color + (roloc - color) * a;
+  
   if (bounces <= 0)
-    return othercolor;
+    return  background_color;
 
   float closest_t = 1000000;
 
@@ -146,7 +151,8 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2)
       // 0 * u + 0 * v + 0 * a
       closest_t = t;
 
-      Vector3 base_color = Vector3{100, 255, 50}; // model color
+      Vector3 base_color = Vector3{10, 10, 10}; // model color
+      // Vector3 base_color = Vector3{30, 70, 84}; // model color
 
       // 1st is x Right+ to Left- , 2nd is y goes up+ or down-, 3rd is z Forward or Backward
       Vector3 light_direction = Vector3{.5, 1, .5}.normalize();
@@ -155,9 +161,9 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2)
       // Vector3 ambient = (base_color * ted.x)*.3 + (base_color * ted.y)*.3 + (base_color * ted.z)*.3; // if no light then the amount of color you get if it was even.
       Vector3 normal = ted.normalize();
 
-      float strength = max(0.f, light_direction.dot(normal));
+      // float strength = max(0.f, light_direction.dot(normal));
 
-      // float strength = abs(light_direction.dot(normal));
+      float strength = abs(light_direction.dot(normal));
 
       Vector3 diffuse = base_color * strength; // how to makes shadows
       if (trace_ray_distance(collision_point + light_direction * .5, light_direction) != INFINITY)
@@ -167,75 +173,49 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2)
 
       Vector3 reflective = Vector3{0, 0, 0};
       Vector3 refraction = Vector3{0, 0, 0};
-      Vector3 negNormal = normal * -1;
+      
 
-      float rout = 2.4 / 1.000293;
-      float rin = 1.000293 / 2.4;
-      float rindextest = 1.0;
-      float c = negNormal.dot(direction);
+      // float rout = 2.4 / 1.000293;
+      // float rin = 1.000293 / 2.4;
+      float rindextest;
+
+      if(normal.dot(direction) < 0.0){
+        rindextest = 1.000293 / 2.4; //rin
+      }
+      else{
+        rindextest = 2.4 / 1.000293; //rout
+        normal = normal * -1.0;
+      }
+
+      float c = -normal.dot(direction);
       float rc = rindextest * c;
       float cos2 = sqrt(1 - pow(rindextest, 2) * (1 - pow(c, 2)));
       float sint = sqrt(1 - pow(c, 2));
 
       if (true)
       {
-        // Vector3 reflective_direction = direction - normal * 2 * normal.dot(direction);
+        Vector3 reflective_direction = direction - normal * 2 * normal.dot(direction);
         Vector3 refraction_direction = (direction * rindextest) + (normal * (rc - cos2));
-        refraction = trace_ray(collision_point + refraction_direction * .00001, refraction_direction, bounces - 1) * .5;
-        // if (rin * sint > 1.0)
-        // {
-        //   reflective = trace_ray(collision_point + reflective_direction * .00001, reflective_direction, bounces - 1) * .5;
-        // }
-        // else
-        // {
-        //   refraction = trace_ray(collision_point + refraction_direction * .00001, refraction_direction, bounces - 1) * .5;
-        // }
+        // refraction = trace_ray(collision_point + refraction_direction * .00001, refraction_direction, bounces - 1) * .5;
+        // reflective = trace_ray(collision_point + reflective_direction * .00001, reflective_direction, bounces - 1) * .25;
 
-        // if (normal.dot(direction) < 0)
-        // {
-        //   float c = negNormal.dot(direction);
-        //   float rc = rin * c;
-        //   float cos2 = sqrt(1 - pow(rin, 2) * (1 - pow(c, 2)));
-        //   float sint = sqrt(1 - pow(c, 2));
-        //   Vector3 refraction_direction = (direction * rin) + (normal * (rc - cos2));
-        //   if (rin * sint > 1.0)
-        //   {
-        //     reflective = trace_ray(collision_point + reflective_direction * .00001, reflective_direction, bounces - 1) * .5;
-        //   }
-        //   else
-        //   {
-        //     refraction = trace_ray(collision_point + refraction_direction * .00001, refraction_direction, bounces - 1) * .5;
-        //   }
-        // }
-        // else
-        // {
-        //   float c = normal.dot(direction);
-        //   float rc = rout * c;
-        //   float sint = sqrt(1 - pow(c, 2));
-
-        //   if (rout * sint > 1.0)
-        //   {
-        //     reflective = trace_ray(collision_point + reflective_direction * .00001, reflective_direction, bounces - 1) * .5;
-        //   }
-        //   else
-        //   {
-        //     float cos2 = sqrt(1 - pow(rout, 2) * (1 - pow(c, 2)));
-        //     Vector3 refraction_direction = (direction * rout) + (negNormal * (rc - cos2));
-        //     refraction = trace_ray(collision_point + refraction_direction * .00001, refraction_direction, bounces - 1) * .5;
-        //   }
-        // }
+        if(rindextest * sint > 1.0){
+          reflective = trace_ray(collision_point + reflective_direction * .00001, reflective_direction, bounces - 1);
+        }
+        else{
+          refraction = trace_ray(collision_point + refraction_direction * .00001, refraction_direction, bounces - 1);
+        }
 
         diffuse *= .5;
         ambient *= .5;
       }
 
-      Vector3 Acolor = Vector3{255, 255, 255};
-      Vector3 _color = (ambient) + (diffuse) + refraction;
-      // Vector3 _color = ambient + diffuse;
-      // u == first corner, v == 2, a == 3rd corner
-      // Ambient + u = dusty? // Diffuse + u = Blocky? // reflective + u == retro?
-      // Ambient + v = fabric? // Diffuse + v = blocky scales // reflective + v = both?
-      // Ambient + a = tiled // Diffuse + a = scales // reflective + a = ceramic?
+      
+      // Vector3 _color = refraction;
+      // Vector3 _color = ambient + refraction;
+      // Vector3 _color = ambient + diffuse + refraction;
+      Vector3 _color = ambient + diffuse + refraction + reflective;
+
 
       if (_color.x > 255.0)
       {
@@ -249,10 +229,10 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 2)
       {
         _color.z = 255.0;
       }
-      color = _color;
+      Acolor = _color;
     }
   }
-  return color;
+  return Acolor;
 }
 
 int main()
@@ -261,7 +241,10 @@ int main()
   Vector3 camera_origin = Vector3{0, 0, 1}; // x, y, z
   Vector3 camera_look_at = Vector3{0, 0, 0};
   Vector3 camera_up = Vector3{0, 1, 0};
-  vector<string> book = readLines("Tinytri.obj");
+  // vector<string> book = readLines("Diamond.obj");
+  vector<string> book = readLines("NinjaSniperBase.obj");
+  // vector<string> book = readLines("cubeside.obj");
+  // vector<string> book = readLines("Tinytri.obj");
   vector<Vector3> index = {};
   vector<Vector3> texture = {};
   vector<Vector3> normal = {};
@@ -417,18 +400,6 @@ int main()
       g = color.y;
       b = color.z;
       /// Assign the r, g, and b values to the pixel at index
-      // if (x >= w / 2)
-      // {
-      //   r = r + 20;
-      //   g = g + 20;
-      //   b = b + 20;
-      // }
-      // else
-      // {
-      //   r = color.x;
-      //   g = color.y;
-      //   b = color.z;
-      // }
       pixels[index] = r;
       pixels[index + 1] = g;
       pixels[index + 2] = b;
