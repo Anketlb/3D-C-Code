@@ -179,11 +179,13 @@ Vector3 trace_ray(Vector3 origin, Vector3 direction, int bounces = 20)
       // float rin = 1.000293 / 2.4;
       float rindextest;
 
-      if(normal.dot(direction) < 0.0){
-        rindextest = 1.000293 / 2.4; //rin
+      if(normal.dot(direction) < 0.0){ //in
+        // rindextest = 1.000293 / 2.4; // diamond
+        rindextest = 1.000293 / 1.5; // glass
       }
-      else{
-        rindextest = 2.4 / 1.000293; //rout
+      else{ //out
+        // rindextest = 2.4 / 1.000293; // diamond
+        rindextest = 1.5 / 1.000293; // glass
         normal = normal * -1.0;
       }
 
@@ -242,7 +244,7 @@ int main()
   Vector3 camera_look_at = Vector3{0, 0, 0};
   Vector3 camera_up = Vector3{0, 1, 0};
   // vector<string> book = readLines("Diamond.obj");
-  vector<string> book = readLines("NinjaSniperBase.obj");
+  vector<string> book = readLines("suzanne.obj");
   // vector<string> book = readLines("cubeside.obj");
   // vector<string> book = readLines("Tinytri.obj");
   vector<Vector3> index = {};
