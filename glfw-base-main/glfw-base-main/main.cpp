@@ -16,10 +16,11 @@
 using namespace std;
 
 const char *vertexShaderSource = load_file("vertex.glsl");
-const char *passthroughvertexShaderSource = load_file("passthroughVertex.glsl");
-
 const char *fragmentShaderTealSource = load_file("fragment.glsl");
-const char *backgroundfragmentShaderTealSource = load_file("backgroundFragment.glsl");
+
+const char *passthroughvertexShaderSource = load_file("passthroughVertex.glsl");
+const char *backgroundfragmentShaderSource = load_file("backgroundFragment.glsl");
+
 const char *foregroundfragmentShaderSource = load_file("foregroundFragment.glsl");
 
 void framebuffer_size_callback(GLFWwindow *window, int width, int height)
@@ -58,12 +59,12 @@ int main()
     }
 
     unsigned int shaderProgramTriangle = compileShaderProgram(vertexShaderSource, fragmentShaderTealSource); //shaders
-    unsigned int backgroundShaderProgramTriangle = compileShaderProgram(passthroughvertexShaderSource, backgroundfragmentShaderTealSource); //shaders
+    unsigned int backgroundShaderProgramTriangle = compileShaderProgram(passthroughvertexShaderSource, backgroundfragmentShaderSource); //shaders
     unsigned int foregroundShaderProgramTriangle = compileShaderProgram(passthroughvertexShaderSource, foregroundfragmentShaderSource); //shaders
 
     unsigned int crateTextureID = load_texture("./images/crate.png");
     unsigned int plantTextureID = load_texture("./images/potted_plant_64x64_claude.png");
-    unsigned int handTextureID = load_texture("./images/hand_64x64_claude.png");
+    unsigned int handTextureID = load_texture("./images/hand_empty_64x64_claude.png");
 
     //first obj
     unsigned int VAO_Triangle, VBO_Triangle;
@@ -103,12 +104,12 @@ int main()
     unsigned int VAO_Triangle_screen, VBO_Triangle_screen;
     glGenVertexArrays(1, &VAO_Triangle_screen);
     glGenBuffers(1, &VBO_Triangle_screen);
-    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_Triangle_screen);
     glBufferData(GL_ARRAY_BUFFER, sizeof(screenVertices), screenVertices, GL_STATIC_DRAW);
     glBindVertexArray(VAO_Triangle_screen);
     
     //uvs
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)(2*sizeof(float)));
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)(0*sizeof(float)));
     glEnableVertexAttribArray(0);
     
 
@@ -171,7 +172,7 @@ int main()
     float camera_x = 0;
     float camera_z = 0;
 
-    float speed = .1f;
+    float speed = 3.f;
     float rotation = 0;
 
     double mouse_x = 0;
@@ -255,8 +256,11 @@ int main()
         glClearColor(0.f, 0.f, 0.f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         
-
+        glDisable(GL_DEPTH_TEST);
         glUseProgram(backgroundShaderProgramTriangle);
+        glBindVertexArray(VAO_Triangle_screen);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+        glEnable(GL_DEPTH_TEST);
 
 
         glClear(GL_DEPTH_BUFFER_BIT);
@@ -310,10 +314,12 @@ int main()
         glClear(GL_DEPTH_BUFFER_BIT);
         glDisable(GL_DEPTH_TEST);
         glUseProgram(foregroundShaderProgramTriangle);
-        glActiveShaderProgram();
-
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, plantTextureID);
+        glBindTexture(GL_TEXTURE_2D, handTextureID);
+
+        glBindVertexArray(VAO_Triangle_screen);
+        glDrawArrays(GL_TRIANGLES,0,6);
+        glEnable(GL_DEPTH_TEST);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
